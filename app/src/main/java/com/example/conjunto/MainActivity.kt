@@ -621,7 +621,7 @@ private fun ProveedorApi.aProveedor() = Proveedor(
 )
 
 val retrofit = Retrofit.Builder()
-    .baseUrl("https://functioning-isaac-suggests-burn.trycloudflare.com/AW/conexconjunto/api/")
+    .baseUrl("https://seventh-hon-lancaster-steam.trycloudflare.com/AW/conexconjunto/api/")
     .addConverterFactory(ScalarsConverterFactory.create())
     .addConverterFactory(GsonConverterFactory.create())
     .build()
