@@ -210,7 +210,7 @@ fun AppContent(modifier: Modifier = Modifier) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppContentBody(modifier: Modifier = Modifier) {
-    // Revisar si existe una sesión guardada para decidir qué pantalla mostrar.
+    //revisar si existe una sesion guardada para decidir que pantalla mostrar.
     val context = LocalContext.current
     val preferencias = Preferencias(context)
 
@@ -496,9 +496,10 @@ interface ApiService {
     @FormUrlEncoded
     suspend fun eliminarEmpleado(@Field("id") id: Int): Response<String>
 
-    @GET("sucursales.php?buscar")
+    @GET("sucursales.php?buscar")//api sucursales
     suspend fun buscarSucursales(@Query("busqueda") busqueda: String = ""): Response<List<SucursalApi>>
 
+    //registrar sucursal
     @POST("sucursales.php?registrar")
     @FormUrlEncoded
     suspend fun registrarSucursal(
@@ -506,7 +507,7 @@ interface ApiService {
         @Field("direccion") direccion: String,
         @Field("telefono") telefono: String
     ): Response<String>
-
+//eliminar sucursal
     @POST("sucursales.php?eliminar")
     @FormUrlEncoded
     suspend fun eliminarSucursal(@Field("id") id: Int): Response<String>
@@ -528,7 +529,7 @@ interface ApiService {
     @FormUrlEncoded
     suspend fun eliminarProveedor(@Field("id") id: Int): Response<ApiEnvelope<ProveedorCreado>>
 
-    @POST("productos.php?modificar")
+    @POST("productos.php?editar")//editarsucursal
     @FormUrlEncoded
     suspend fun editarProducto(
         @Field("id") id: Int,
@@ -538,7 +539,7 @@ interface ApiService {
         @Field("id_proveedor") idProveedor: Int
     ): Response<String>
 
-    @POST("empleados.php?modificar")
+    @POST("empleados.php?editar")
     @FormUrlEncoded
     suspend fun editarEmpleado(
         @Field("id") id: Int,
@@ -550,7 +551,7 @@ interface ApiService {
         @Field("id_sucursal") idSucursal: Int
     ): Response<String>
 
-    @POST("sucursales.php?modificar")
+    @POST("sucursales.php?editar")
     @FormUrlEncoded
     suspend fun editarSucursal(
         @Field("id") id: Int,
@@ -559,7 +560,7 @@ interface ApiService {
         @Field("telefono") telefono: String
     ): Response<String>
 
-    @POST("proveedores.php?modificar")
+    @POST("proveedores.php?editar")
     @FormUrlEncoded
     suspend fun editarProveedor(
         @Field("id") id: Int,
@@ -621,7 +622,7 @@ private fun ProveedorApi.aProveedor() = Proveedor(
 )
 
 val retrofit = Retrofit.Builder()
-    .baseUrl("https://seventh-hon-lancaster-steam.trycloudflare.com/AW/conexconjunto/api/")
+    .baseUrl("https://academic-glossary-tools-jeans.trycloudflare.com/AW/conexconjunto/api/")
     .addConverterFactory(ScalarsConverterFactory.create())
     .addConverterFactory(GsonConverterFactory.create())
     .build()
@@ -1057,7 +1058,7 @@ fun MenuContent(
 // 3 formulario
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FormularioProductosContent(
+fun FormularioProductosContent(//
     navController: NavHostController,
     productos: MutableList<Producto>,
     modifier: Modifier = Modifier,
@@ -1151,7 +1152,7 @@ fun FormularioProductosContent(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Combo box de Proveedor
+                //combo box de proveedor en el form producto
                 ExposedDropdownMenuBox(
                     expanded = expanded,
                     onExpandedChange = { expanded = !expanded },
@@ -1261,6 +1262,7 @@ fun ListaProductosContent(
     val scope = rememberCoroutineScope()
     var busqueda: String by remember { mutableStateOf("") }
     var productoAEditar by remember { mutableStateOf<Producto?>(null) }
+    //es una vaariable de estado q guarda el elemento a editar
 
     val productosFiltrados = productos.filter { producto ->
         producto.nombreProducto.contains(busqueda, ignoreCase = true) ||
@@ -1432,19 +1434,21 @@ fun ListaProductosContent(
                             }
 
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                //cod del boton del lapiz de editar
                                 IconButton(
-                                    onClick = { productoAEditar = producto },
+                                    onClick = { productoAEditar = producto },//elementoalhacerclic
                                     modifier = Modifier
                                         .background(
+                                            //elfondoazul transparentoso
                                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                                             shape = CircleShape
                                         )
                                         .size(36.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Edit,
+                                        imageVector = Icons.Default.Edit,//el materialdesign
                                         contentDescription = "Editar ${producto.nombreProducto}",
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = MaterialTheme.colorScheme.primary,//coolorr
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -1492,7 +1496,7 @@ fun ListaProductosContent(
                 mutableStateOf(proveedores.firstOrNull { it.idProveedor == prod.idProveedor }?.nombreProveedor ?: prod.proveedor)
             }
 
-            AlertDialog(
+            AlertDialog(//alerta q se abre mostrando los datos actuales prellenados
                 onDismissRequest = { productoAEditar = null },
                 title = { Text("Editar Producto", fontWeight = FontWeight.Bold) },
                 text = {
@@ -2448,7 +2452,7 @@ fun SucursalesContent(
                             } else {
                                 scope.launch {
                                     try {
-                                        api.editarSucursal(
+                                        api.editarSucursal(//se envian los datos editados mediante retrofit
                                             id = suc.idSucursal,
                                             nombre = editNombre.trim(),
                                             direccion = editDireccion.trim(),
@@ -2584,7 +2588,7 @@ fun FormularioSucursalesContent(
                                         direccion.trim(),
                                         telefono.trim()
                                     ).respuestaOk()
-                                    sucursales.clear()
+                                    sucursales.clear()//se recarga la lista desde el servidor para mostrar los cambios
                                     sucursales.addAll(cargarSucursalesApi())
                                     Toast.makeText(context, "Sucursal guardada", Toast.LENGTH_SHORT).show()
                                     navController.navigate("MenuContent")
